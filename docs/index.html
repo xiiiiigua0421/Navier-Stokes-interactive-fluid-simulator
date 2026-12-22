@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navier–Stokes 互動式流體模擬器</title>
+<meta name="claude:search" content="Navier–Stokes 互動式流體模擬器的網站。整頁浮在一盆即時計算的粉色墨流上，可以用滑鼠推水、滴墨、開小船，切換速度、壓力、渦度與染料四種上色，還能把方程的每一項關掉看水怎麼變。">
+<meta name="description" content="在瀏覽器裡推水、滴墨、開小船。每秒解 60 次二維 Navier–Stokes 方程，與 Python 原版逐步對過數值。">
+<meta name="theme-color" content="#EFACCA">
+<meta property="og:title" content="Navier–Stokes 互動式流體模擬器">
+<meta property="og:description" content="在瀏覽器裡推水、滴墨、開小船。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23EFACCA'/%3E%3Cpath d='M24 5 37 41H11Z' fill='%23FFFAE1' stroke='%23182A3C' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='29' r='4.5' fill='%23182A3C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#simulator">跳到模擬器</a>
+
+<canvas id="water" aria-hidden="true"></canvas>
+<svg id="boat" viewBox="-28 -28 56 56" aria-hidden="true"><path d="M0-24 11 16H-11Z"/><circle r="5"/></svg>
+
+<header class="top wrap">
+  <nav class="slip" aria-label="主選單">
+    <a href="#simulator">模擬器</a>
+    <a href="#readings">四種讀法</a>
+    <a href="#equation">方程</a>
+    <a href="#run">Python 原版</a>
+  </nav>
+  <button class="slip" id="still" type="button" aria-pressed="false">暫停水流</button>
+</header>
+
+<main>
+  <section class="hero wrap" id="hero">
+    <h1>
+      <span class="word" lang="en"><span class="line"><span>Navier–</span></span><span class="line"><span>Stokes</span></span></span>
+      <span class="what">互動式流體模擬器</span>
+    </h1>
+    <div class="label">
+      <p>每秒解 60 次二維 Navier–Stokes 方程。你眼前的水就是它算的，滑過去會推動，點一下會滴墨。</p>
+      <div class="actions">
+        <a class="btn" href="#simulator">打開模擬器</a>
+        <a class="btn btn--line" href="https://github.com/xiiiiigua0421/Navier-Stokes-interactive-fluid-simulator">看原始碼</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sim" id="simulator" aria-labelledby="sim-h">
+    <div class="wrap sim__grid">
+      <div class="sim__stage">
+        <canvas id="tank" tabindex="0" role="application" aria-label="流體模擬畫面。W、S 前進後退，A、D 轉向，空白鍵暫停。" aria-describedby="sim-hint"></canvas>
+        <p class="sim__hint" id="sim-hint" role="status"></p>
+        <div class="pad" role="group" aria-label="開船">
+          <button type="button" data-hold="left" aria-label="向左轉"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+          <button type="button" data-hold="back" aria-label="後退"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+          <button type="button" data-hold="ahead" aria-label="前進"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+          <button type="button" data-hold="right" aria-label="向右轉"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="sim__side">
+        <h2 id="sim-h">完整的模擬器，按鍵跟原版一樣</h2>
+        <p>求解器從 Python 改寫成 JavaScript。同一個起點各跑 60 步，兩邊的速度場相差不到一兆分之一。</p>
+        <form class="controls" id="controls"></form>
+        <dl class="meters">
+          <div><dt>散度 RMS</dt><dd id="m-div">–</dd></div>
+          <div><dt>色階</dt><dd id="m-scale">–</dd></div>
+          <div><dt>FPS</dt><dd id="m-fps">–</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="readings" id="readings" aria-labelledby="read-h">
+    <div class="wrap readings__head">
+      <h2 id="read-h">同一道水流，四種讀法</h2>
+      <p>四條畫面來自同一個瞬間，只換了上色方式。點一條把它拉寬，水流會原地接著走。</p>
+    </div>
+    <div class="pane pane--strips"><canvas id="strips" aria-hidden="true"></canvas></div>
+    <div class="readings__keys" id="reading-keys" role="group" aria-label="拉寬一種讀法"></div>
+  </section>
+
+  <section class="equation" id="equation" aria-labelledby="eq-h">
+    <div class="wrap equation__head">
+      <h2 id="eq-h">方程的每一項都能關掉</h2>
+      <p>程式每一步做的事，全寫在這一行裡。按掉其中一項，看水少了它會變怎樣。</p>
+    </div>
+    <div class="wrap eq" role="group" aria-label="Navier–Stokes 動量方程，每一項是一個開關">
+      <span class="eq__fixed"><i>∂<em>u</em>&hairsp;/&hairsp;∂<em>t</em></i></span>
+      <button type="button" class="term" data-term="advection" aria-pressed="true"><i><s>+</s>(<em>u</em>&thinsp;·&thinsp;∇)<em>u</em></i><b>平流</b></button>
+      <span class="eq__fixed"><i>=</i></span>
+      <button type="button" class="term" data-term="pressure" aria-pressed="true"><i>−∇<em>p</em></i><b>壓力</b></button>
+      <button type="button" class="term" data-term="viscosity" aria-pressed="true"><i><s>+</s><em>ν</em>∇²<em>u</em></i><b>黏性</b></button>
+      <button type="button" class="term" data-term="force" aria-pressed="true"><i><s>+</s><em>f</em></i><b>外力</b></button>
+    </div>
+    <div class="wrap equation__say">
+      <p id="eq-say" role="status"></p>
+      <p class="div" id="eq-div"><i>∇&thinsp;·&thinsp;<em>u</em> =</i> <output id="eq-num">0</output></p>
+    </div>
+    <div class="pane pane--basin"><canvas id="basin" aria-hidden="true"></canvas></div>
+  </section>
+
+  <section class="run" id="run" aria-labelledby="run-h">
+    <div class="wrap run__grid">
+      <div class="run__how">
+        <h2 id="run-h">Python 原版，四行指令就能跑</h2>
+        <p>只需要 NumPy 和 Pygame。整個程式是一個 563 行的 <code>main.py</code>。</p>
+        <ol class="cmds">
+          <li><code>git clone https://github.com/xiiiiigua0421/Navier-Stokes-interactive-fluid-simulator.git</code></li>
+          <li><code>cd Navier-Stokes-interactive-fluid-simulator</code></li>
+          <li><code>pip install numpy pygame-ce</code></li>
+          <li><code>python main.py</code></li>
+        </ol>
+        <button class="btn" type="button" id="copy">複製四行指令</button>
+      </div>
+      <img class="run__shot" src="img/demo.png" width="1090" height="800" loading="lazy" alt="Python 原版的視窗：左邊是粉彩染料的流場和一艘小船，右邊是黑底的操作面板。">
+      <div class="run__knobs">
+        <h3>想改手感，動檔案最上面的常數</h3>
+        <dl>
+          <div><dt>INITIAL_FLOW_SPEED = 44.0</dt><dd>一開始流得多快</dd></div>
+          <div><dt>VISCOSITY = 0.4</dt><dd>越大，小渦流散得越快</dd></div>
+          <div><dt>MOUSE_FORCE = 3.0</dt><dd>滑鼠推水的力道</dd></div>
+          <div><dt>DYE_FADE_RATE = 0.06</dt><dd>染料多快淡掉，設成 0 就一直留著</dd></div>
+        </dl>
+      </div>
+      <div class="run__limit">
+        <h3>它不能拿來做工程計算</h3>
+        <p>水是二維的，畫面上下左右相連，沒有水面，也沒有表面張力。速度和壓力沒有校準成公尺、秒或帕斯卡，適合拿來看渦流怎麼長、怎麼散。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="close wrap" id="close" aria-labelledby="close-h">
+    <div class="label label--close">
+      <h2 id="close-h">開頭那盆水還在這裡流</h2>
+      <p>你剛才留下的墨也在裡面。</p>
+      <div class="actions">
+        <a class="btn" href="#simulator">打開模擬器</a>
+        <a class="btn btn--line" href="https://github.com/xiiiiigua0421/Navier-Stokes-interactive-fluid-simulator">看原始碼</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>這一頁的粉、桃、黃、綠，是 <code>main.py</code> 裡的染料色階。深藍和米白，是小船的船身。</p>
+    <ul>
+      <li><a href="https://mrl.cs.nyu.edu/~perlin/noise/">Ken Perlin 的 Noise 頁面</a></li>
+      <li><a href="https://github.com/pygame-community/pygame-ce">pygame-ce 專案</a></li>
+      <li><a href="https://animejs.com">動畫使用 anime.js</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/animejs@5.1.0/dist/bundles/anime.umd.min.js" defer></script>
+<script src="js/solver.js" defer></script>
+<script src="js/water.js" defer></script>
+<script src="js/simulator.js" defer></script>
+<script src="js/readings.js" defer></script>
+<script src="js/equation.js" defer></script>
+<script src="js/page.js" defer></script>
+</body>
+</html>

@@ -29,6 +29,7 @@
     <a href="#simulator">模擬器</a>
     <a href="#readings">四種讀法</a>
     <a href="#equation">方程</a>
+    <a href="#singularity">奇點</a>
     <a href="#run">Python 原版</a>
   </nav>
   <button class="slip" id="still" type="button" aria-pressed="false">暫停水流</button>
@@ -104,6 +105,39 @@
     <div class="pane pane--basin"><canvas id="basin" aria-hidden="true"></canvas></div>
   </section>
 
+  <section class="sing" id="singularity" aria-labelledby="sing-h">
+    <canvas id="funnel" aria-hidden="true"></canvas>
+    <div class="wrap sing__grid">
+      <h2 id="sing-h">三維的漩渦，拉得出奇點</h2>
+      <p class="sing__why">上面的水都是二維的，漩渦轉著轉著就散了。到了三維，漩渦還會被拉長，越拉越細，也越轉越快。</p>
+      <div class="sing__stage" id="funnel-stage"></div>
+      <div class="stretch">
+        <label for="stretch">拉伸是黏性的 <output id="s-a" for="stretch">2.0</output> 倍</label>
+        <input type="range" id="stretch" min="0" max="2" step="0.1" value="2">
+        <div class="stretch__marks">
+          <button type="button" data-a="0">0　二維的水</button>
+          <button type="button" data-a="1">1　打平</button>
+          <button type="button" data-a="2">2　拉贏</button>
+        </div>
+        <p id="s-say" role="status"></p>
+      </div>
+      <div class="sing__read">
+        <dl>
+          <div><dt>奇點倒數</dt><dd id="s-left">–</dd></div>
+          <div><dt>渦核寬度</dt><dd><span id="s-width">–</span><small id="s-like"></small></dd></div>
+          <div><dt>轉速</dt><dd id="s-spin">–</dd></div>
+        </dl>
+        <button class="btn btn--line" type="button" id="s-again">從頭拉一次</button>
+      </div>
+    </div>
+    <div class="wrap sing__note">
+      <div class="sing__card">
+        <h3>這個奇點還不算數</h3>
+        <p>畫面照方程的精確解畫成，黏性用的是水的真實數值。可是這個漩渦上下無限長，能量也無限大。能量有限的水是否會長出奇點，是懸賞一百萬美元的千禧年難題。2026 年 9 月，OpenAI 宣布在外力推動下做出了一個。11 月，Alpöge 和 Buckmaster 宣布不靠外力也行。到 2026 年 12 月為止，<a href="https://arxiv.org/abs/2612.09131">兩份證明都還在等獨立驗證</a>，<a href="https://www.claymath.org/millennium/navier-stokes-equation/">克雷數學研究所</a>也還沒有把題目結案。</p>
+      </div>
+    </div>
+  </section>
+
   <section class="run" id="run" aria-labelledby="run-h">
     <div class="wrap run__grid">
       <div class="run__how">
@@ -163,6 +197,7 @@
 <script src="js/simulator.js" defer></script>
 <script src="js/readings.js" defer></script>
 <script src="js/equation.js" defer></script>
+<script src="js/singularity.js" defer></script>
 <script src="js/page.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* 把各段接起來：首屏的水、標題出墨、小船、進場動態，以及只在看得到時才計算。 */
 (function () {
   'use strict';
-  const { Water, mountSimulator, mountReadings, mountEquation } = window.Flow;
+  const { Water, mountSimulator, mountReadings, mountEquation, mountSingularity } = window.Flow;
   const A = window.anime, $ = (s) => document.querySelector(s);
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = quiet;
@@ -144,7 +144,10 @@
       if (sim) { add(sim, [sim.el], true); window.Flow.simulator = sim; }
       idle(() => {
         const r = attempt('四種讀法', mountReadings); if (r) add(r, [r.el]); else $('#readings').classList.add('no-gl');
-        idle(() => { const q = attempt('方程', mountEquation); if (q) { add(q, [q.el]); window.Flow.equation = q; } else $('#equation').classList.add('no-gl'); });
+        idle(() => {
+          const q = attempt('方程', mountEquation); if (q) { add(q, [q.el]); window.Flow.equation = q; } else $('#equation').classList.add('no-gl');
+          idle(() => { const s = attempt('奇點', mountSingularity); if (s) { add(s, [s.el]); window.Flow.singularity = s; } else $('#singularity').classList.add('no-gl'); });
+        });
       });
     });
   }
